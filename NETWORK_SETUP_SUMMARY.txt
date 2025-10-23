@@ -1,0 +1,188 @@
+================================================================================
+  CONNECTING EXPO APP TO LOCAL PAYLOAD CMS BACKEND
+================================================================================
+
+THE PROBLEM:
+When you run Payload CMS on localhost:3000, your mobile device/emulator can't
+access "localhost" because it refers to the device itself, not your computer.
+
+THE SOLUTION:
+Use your computer's local network IP address instead of localhost.
+
+================================================================================
+  QUICK SETUP (3 STEPS)
+================================================================================
+
+STEP 1: Find your local IP
+--------------------------
+Run this command:
+  npm run local-ip
+
+You'll see output like:
+  Your local IP address: 192.168.1.100
+
+STEP 2: Update Expo app .env file
+---------------------------------
+Edit: .env
+Change:
+  EXPO_PUBLIC_PAYLOAD_API_URL=http://localhost:3000/api
+To:
+  EXPO_PUBLIC_PAYLOAD_API_URL=http://192.168.1.100:3000/api
+  (use YOUR IP from step 1)
+
+STEP 3: Update Payload CMS CORS
+-------------------------------
+Edit: my-image-backend/src/payload.config.ts
+Add your IP to the cors and csrf arrays:
+  cors: [
+    'http://localhost:8081',
+    'http://192.168.1.100:8081',    // Add this
+    'exp://192.168.1.100:8081',     // Add this
+  ]
+
+Then RESTART both servers!
+
+================================================================================
+  PLATFORM-SPECIFIC CONFIGURATIONS
+================================================================================
+
+WEB BROWSER:
+  ✓ Works with localhost
+  ✓ Works with local IP
+  Configuration: http://localhost:3000/api
+
+iOS SIMULATOR (macOS):
+  ✓ Works with localhost
+  ✓ Works with local IP
+  Configuration: http://localhost:3000/api
+
+ANDROID EMULATOR:
+  ✗ localhost does NOT work
+  ✓ Local IP works
+  ✓ Special Android IP works
+  Configuration: http://192.168.1.100:3000/api
+  Alternative:   http://10.0.2.2:3000/api
+
+PHYSICAL DEVICE (iOS/Android):
+  ✗ localhost does NOT work
+  ✓ Local IP works (if on same WiFi)
+  Configuration: http://192.168.1.100:3000/api
+  REQUIREMENT: Device must be on SAME WiFi as computer
+
+================================================================================
+  TESTING YOUR SETUP
+================================================================================
+
+1. Backend is running:
+   Open browser → http://localhost:3000 should load
+
+2. Start Payload CMS:
+   Terminal 1:
+   cd my-image-backend
+   npm run dev
+
+3. Start Expo:
+   Terminal 2:
+   cd your-expo-project
+   npm run dev
+
+4. Test on your platform:
+   - Press 'w' for web
+   - Press 'i' for iOS simulator
+   - Press 'a' for Android emulator
+   - Scan QR code for physical device (with Expo Go app)
+
+5. Verify:
+   - App should show login screen
+   - No "Network request failed" errors
+   - Can create account and login
+
+================================================================================
+  COMMON ISSUES & SOLUTIONS
+================================================================================
+
+ISSUE: "Network request failed"
+SOLUTION:
+  - Verify backend is running (check http://localhost:3000)
+  - Check IP in .env matches npm run local-ip output
+  - Ensure device is on same WiFi
+  - Disable VPN if active
+  - Check firewall isn't blocking port 3000
+
+ISSUE: CORS error
+SOLUTION:
+  - Add your IP to Payload's cors array
+  - RESTART Payload server after changing CORS
+  - Check exact origin in error message
+  - Add that origin to CORS config
+
+ISSUE: Works on simulator but not physical device
+SOLUTION:
+  - Verify device is on SAME WiFi network as computer
+  - Check WiFi doesn't have "AP Isolation" enabled
+  - Try different WiFi network
+  - Some public WiFi blocks device-to-device communication
+
+ISSUE: IP address keeps changing
+SOLUTION:
+  - Set static IP in computer's network settings
+  - OR use ngrok for stable URL (see LOCAL_DEVELOPMENT.md)
+
+ISSUE: Android emulator can't connect
+SOLUTION:
+  - Use 10.0.2.2 instead of localhost:
+    EXPO_PUBLIC_PAYLOAD_API_URL=http://10.0.2.2:3000/api
+  - OR use your local IP (more reliable)
+
+================================================================================
+  DOCUMENTATION FILES
+================================================================================
+
+📄 QUICK_START.md
+   → Step-by-step guide for first-time setup
+
+📄 LOCAL_DEVELOPMENT.md
+   → Complete guide for local network configuration
+   → Platform-specific instructions
+   → Advanced troubleshooting
+   → Alternative solutions (ngrok, etc.)
+
+📄 PAYLOAD_CMS_SETUP.md
+   → Complete Payload CMS v3 setup guide
+   → Database configuration
+   → Collections and authentication setup
+
+📄 README.md
+   → Full project documentation
+   → Features and tech stack
+   → Development workflow
+
+================================================================================
+  USEFUL COMMANDS
+================================================================================
+
+npm run local-ip      Get your local IP and configuration
+npm run dev           Start Expo development server
+npm run build:web     Build for web platform
+npm run typecheck     Check TypeScript types
+
+================================================================================
+  NEED MORE HELP?
+================================================================================
+
+1. Read QUICK_START.md for guided setup
+2. Check LOCAL_DEVELOPMENT.md for detailed troubleshooting
+3. Verify both servers are running
+4. Check all IPs match between .env and Payload config
+5. Ensure device is on same WiFi network
+
+Common checklist:
+☐ Backend running on port 3000
+☐ Got local IP from npm run local-ip
+☐ Updated .env with correct IP
+☐ Updated Payload CORS with correct IP
+☐ Restarted both servers
+☐ Device on same WiFi as computer
+☐ Firewall not blocking port 3000
+
+================================================================================
